@@ -1,4 +1,4 @@
-﻿@page "/{Id:guid}"
+﻿@page "/auctions/{Id:guid}"
 
 @using AuctionPortal.Services
 @using AuctionPortal.Data.Models
@@ -13,16 +13,15 @@
 @inject NavigationManager NavigationManager
 @inject IDialogService DialogService
 @inject IMapper Mapper
+@inject BreadcrumbService BreadcrumbService
 
 <MudGrid Spacing="6">
 
     <!-- Left: Auction Image -->
     <MudItem sm="12" lg="6" Class="d-flex justify-end align-center">
-        <MudImage Src="@_placeholderImage"
-                  Fluid="true"
-                  ObjectFit="ObjectFit.Cover"
+        <MudImage Src="@auctionViewModel?.Image?.Url"
+                  FallbackSrc="https://placehold.co/600x400"
                   Width="375"
-                  Alt="Auction Image"
                   Elevation="25"
                   Class="rounded-lg my-4" />
     </MudItem>
@@ -33,7 +32,7 @@
             <!-- Title & Description -->
             <MudStack Spacing="0">
                 <MudText Color="Color.Primary" Typo="Typo.caption">
-                    <b>@auctionViewModel.EndsAt.ToString("ddd dd MMM") - @auctionViewModel.EndsAt.ToString("ddd dd MMM")</b>
+                    <b>@auctionViewModel.BeginsAt.ToString("ddd dd MMM") - @auctionViewModel.EndsAt.ToString("ddd dd MMM")</b>
                 </MudText>
                 <MudText Typo="Typo.h4">@auctionViewModel?.Name</MudText>
                 <MudText Typo="Typo.body2" Class="text-secondary">
@@ -75,11 +74,6 @@
                 <ViewAuctionProducts ProductRecords="auctionViewModel?.Products" />
             </MudTabPanel>
 
-            <!-- Bidders Tab -->
-            <MudTabPanel Text="Bidders">
-                <MudText>Content One</MudText>
-            </MudTabPanel>
-
             <!-- Analytics Tab -->
             <MudTabPanel Disabled="true" Text="Analytics">
                 <MudText>Content Three</MudText>
@@ -97,13 +91,18 @@
     [Parameter] public Guid Id { get; set; }
 
     private AuctionViewModel auctionViewModel = new();
-    private readonly string _placeholderImage = "https://placehold.co/600x400";
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
             auctionViewModel = await AuctionService.GetAuctionByIdAsync(Id);
+            BreadcrumbService.SetBreadcrumbs(new[]
+            {
+                new BreadcrumbItem("Auctions", "/"),
+                new BreadcrumbItem(auctionViewModel.Name, NavigationManager.Uri)
+            });
+            
         }
         catch (Exception ex)
         {

@@ -1,10 +1,11 @@
-version: '3.9'
+﻿version: '3.9'
 
 services:
   auction-portal:
     depends_on:
       - auction_portal_postgres
       - auctionportal_redis
+      - auction-portal-azurite
     build:
       context: .
       target: production
@@ -18,8 +19,9 @@ services:
       - ASPNETCORE_HTTPS_PORTS=${ASPNETCORE_HTTPS_PORTS}
 
       # Application Settings
-      - ConnectionStrings__DefaultConnection=Host=auction_portal_postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      - ConnectionStrings__Redis=${CONNECTIONSTRINGS__REDIS}
+      - ConnectionStrings__DefaultConnection=${POSTGRESQL_CONNECTION_STRING}
+      - ConnectionStrings__Redis=${REDIS_CONNECTION_STRING}
+      - ConnectionStrings__AzureStorage=${AZURE_STORAGE_CONNECTION_STRING}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
 
@@ -37,9 +39,9 @@ services:
     container_name: auction_portal_postgres
     restart: unless-stopped
     environment:
-      - POSTGRES_DB=${POSTGRES_DB}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=auction_portal
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=ppp
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
@@ -54,6 +56,19 @@ services:
     volumes:
       - redis_data:/data
 
+  auction-portal-azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: auction-portal-azurite
+    restart: unless-stopped
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    volumes:
+      - azurite_data:/workspace
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --location /workspace --debug /workspace/debug.log
+
 volumes:
   pgdata:
   redis_data:
+  azurite_data:

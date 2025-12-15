@@ -1,15 +1,17 @@
-﻿using AuctionPortal.Data.Models;
-
-namespace AuctionPortal.ViewModels;
+﻿namespace AuctionPortal.ViewModels;
 
 public class AuctionViewModel
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
+    public ImageViewModel Image { get; set; } = default!;
     public string? Description { get; set; }
     public string CreatorId { get; set; } = null!;
     public bool LiveFlag { get; set; }
     public bool IsDraft { get; set; } = true;
+
+    public int ProductSaleTimeInterval { get; set; } = 5;
+
 
     private DateTime _startDate = DateTime.Today.AddDays(1);
     public DateTime StartDate

@@ -1,4 +1,5 @@
 ﻿using AuctionPortal.Services;
+using Azure.Storage.Blobs;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Logging;
@@ -27,6 +28,11 @@ public static class ServiceConfigurationExtensions
     {
         services.AddScoped<IAuctionService, AuctionService>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IBidService, BidService>();
+
+        services.AddScoped<AuctionHubClientService>();
+
+        services.AddSingleton<BreadcrumbService>();
     }
 
     public static void ConfigureFormOptions(this IServiceCollection services)
@@ -70,6 +76,15 @@ public static class ServiceConfigurationExtensions
         });
 
         services.AddSingleton<SessionCacheService>();
+    }
+
+    public static void ConfigureAzureBlobService(this IServiceCollection services, IConfiguration config)
+    {
+        string azureStorageConnectionString = config.GetConnectionString("AzureStorage")
+            ?? throw new NullReferenceException("Azure Storage connection string is not configured.");
+
+        services.AddSingleton(new BlobServiceClient(azureStorageConnectionString));
+        services.AddScoped<IBlobStorageService, AzureBlobStorageService>();
     }
 
     public static void ConfigureSession(this IServiceCollection services)
